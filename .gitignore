@@ -1,4 +1,37 @@
-data/contact_maps_ligands/*
-data/contact_maps_proteins/*
-data/embeddings_ligands/*
-data/embeddings_proteins/*
+# ── Large generated data (excluded from GitHub) ──────────────────────────────────────
+data/contact_maps_ligands/
+data/contact_maps_proteins/
+data/contact_maps_receptor/
+data/embeddings_ligands/
+data/embeddings_proteins/
+data/embeddings_receptor/
+data/__pycache__/
+
+# ── 4 GB processed PyTorch dataset cache ───────────────────────────────────
+dataset/
+
+# ── Python cache ───────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# ── Virtual environments & conda ───────────────────────────────────────────
+env/
+venv/
+.env
+*.egg-info/
+dist/
+build/
+
+# ── Jupyter ────────────────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+
+# ── OS clutter ─────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Logs ───────────────────────────────────────────────────────────────────
+*.log

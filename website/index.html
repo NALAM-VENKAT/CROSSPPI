@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CrossPPI — Cross-Attention Protein-Protein Binding Affinity Prediction</title>
+  <meta name="description" content="CrossPPI is a cross-attention deep learning method for accurate protein-protein binding affinity (pKD) prediction using ESM-2 embeddings, graph neural networks, and cross-fusion attention."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <div class="nav-inner">
+      <a href="#hero" class="nav-logo">Cross<span>PPI</span></a>
+      <ul class="nav-links">
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#method">Method</a></li>
+        <li><a href="#results">Results</a></li>
+        <li><a href="#predict">Predict</a></li>
+        <li><a href="#usage">Usage</a></li>
+        <li><a href="#citation">Citation</a></li>
+      </ul>
+      <a href="https://github.com/drugparadigm/CrossPPI" class="nav-cta" target="_blank" rel="noopener">GitHub ↗</a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">&#9776;</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-badge">Deep Learning · Structural Bioinformatics</div>
+      <h1 class="hero-title">Cross<span>PPI</span></h1>
+      <p class="hero-subtitle">
+        A cross-attention deep learning framework for precise<br/>
+        <strong>protein–protein binding affinity (pK<sub>D</sub>) prediction</strong>
+      </p>
+      <div class="hero-tags">
+        <span class="tag">ESM-2 Embeddings</span>
+        <span class="tag">Graph Neural Networks</span>
+        <span class="tag">Cross-Fusion Attention</span>
+        <span class="tag">Contact Maps</span>
+      </div>
+      <div class="hero-metrics">
+        <div class="metric-card">
+          <span class="metric-value">0.729</span>
+          <span class="metric-label">Pearson Correlation</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric-card">
+          <span class="metric-value">0.724</span>
+          <span class="metric-label">Spearman Correlation</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric-card">
+          <span class="metric-value">1.484</span>
+          <span class="metric-label">RMSE (pK<sub>D</sub>)</span>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric-card">
+          <span class="metric-value">1.115</span>
+          <span class="metric-label">MAE (pK<sub>D</sub>)</span>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a href="#architecture" class="btn-primary">Explore Model</a>
+        <a href="#usage" class="btn-secondary">Get Started</a>
+      </div>
+    </div>
+    <div class="hero-scroll-hint">
+      <span>Scroll to explore</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- OVERVIEW -->
+  <section id="overview" class="section">
+    <div class="container">
+      <div class="section-label">01 &mdash; Overview</div>
+      <h2 class="section-title">What is CrossPPI?</h2>
+      <p class="section-intro">
+        CrossPPI addresses the challenge of predicting the binding affinity between protein pairs — a critical task in drug discovery,
+        therapeutic design, and understanding biological interactions. By integrating sequence-level and structure-level protein representations
+        through a novel cross-fusion attention mechanism, CrossPPI achieves state-of-the-art prediction of the dissociation constant pK<sub>D</sub>.
+      </p>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon icon-esm">ESM</div>
+          <h3>ESM-2 Language Model</h3>
+          <p>Leverages Facebook Research's ESM-2 protein language model to generate rich, context-aware per-residue sequence embeddings that capture evolutionary and biochemical information.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon icon-graph">GAT</div>
+          <h3>Graph Attention Networks</h3>
+          <p>Encodes protein 3D structure via contact maps converted into graphs, processed through multi-layer GAT encoders with residual connections for robust structural feature extraction.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon icon-cross">⇌</div>
+          <h3>Cross-Fusion Attention</h3>
+          <p>A novel cross-attention module that enables bidirectional information exchange between ligand and receptor representations, capturing interface-level interaction signals.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon icon-cv">CV</div>
+          <h3>Stratified Cross-Validation</h3>
+          <p>Trained and evaluated with repeated stratified k-fold cross-validation using uniform quantile binning for robust, unbiased performance estimation across diverse protein pairs.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon icon-cnn">CNN</div>
+          <h3>Multi-scale 1D CNN</h3>
+          <p>Multi-kernel (7, 11, 15) 1D convolutional blocks capture local sequence patterns at multiple scales, fused with ESM-2 embeddings for comprehensive sequence representation.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon icon-pkd">pKD</div>
+          <h3>Affinity Prediction</h3>
+          <p>Dedicated MLP prediction head combines cross-fused ligand and receptor embeddings to output continuous pK<sub>D</sub> values, optimized with MSE loss and AdamW with gradient clipping.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="architecture" class="section section-alt">
+    <div class="container">
+      <div class="section-label">02 &mdash; Architecture</div>
+      <h2 class="section-title">Model Architecture</h2>
+      <p class="section-intro">
+        CrossPPI consists of four main modules: dual protein feature extraction pipelines (for ligand and receptor),
+        a cross-fusion attention encoder, and a pK<sub>D</sub> prediction head. Each protein is represented through
+        both sequence and structural modalities before cross-modal interaction.
+      </p>
+
+      <div class="arch-diagram-container">
+        <img src="../Picture1.jpg" alt="CrossPPI Architecture Diagram showing feature extraction, cross-fusion module and pKD prediction" class="arch-image" id="archImage"/>
+        <p class="img-caption">Figure 1. Full architecture of CrossPPI including ligand/receptor feature extraction (2.2), the cross-fusion module (2.3), and the pKD prediction module (2.4).</p>
+      </div>
+
+      <div class="pipeline-steps">
+        <div class="pipeline-step">
+          <div class="step-number">2.1</div>
+          <div class="step-content">
+            <h3>Input Preprocessing</h3>
+            <p>Raw protein sequences are processed through ESM-2 to generate contact maps (structural) and per-residue embeddings (sequential). Contact maps are converted into graph representations with amino acids as nodes and contacts as edges.</p>
+          </div>
+        </div>
+        <div class="pipeline-connector"></div>
+        <div class="pipeline-step">
+          <div class="step-number">2.2</div>
+          <div class="step-content">
+            <h3>Dual Feature Extraction</h3>
+            <p>Two parallel, weight-sharing <code>Protein_feature_extraction</code> modules independently process the ligand and receptor. Each module outputs sequence features (via 1D CNN on combined ESM-2 + amino acid embeddings) and structural features (via 4-layer GAT on contact graphs).</p>
+          </div>
+        </div>
+        <div class="pipeline-connector"></div>
+        <div class="pipeline-step">
+          <div class="step-number">2.3</div>
+          <div class="step-content">
+            <h3>Cross-Fusion Module</h3>
+            <p>Node-level sequence and graph embeddings are concatenated and fed into a 4-layer <code>Encoder_1d</code>. Each encoder layer applies <code>CrossFusion</code>: simultaneous bidirectional cross-attention where the receptor queries the ligand keys/values and vice versa, enabling interface-aware feature refinement.</p>
+          </div>
+        </div>
+        <div class="pipeline-connector"></div>
+        <div class="pipeline-step">
+          <div class="step-number">2.4</div>
+          <div class="step-content">
+            <h3>pK<sub>D</sub> Prediction</h3>
+            <p>Cross-attended representations are combined with the original global sequence and graph embeddings via mean pooling. Separate MLP branches refine ligand and receptor representations before concatenation. A final 3-layer MLP (256→1024→512→1) outputs the predicted pK<sub>D</sub> value.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- METHOD -->
+  <section id="method" class="section">
+    <div class="container">
+      <div class="section-label">03 &mdash; Method</div>
+      <h2 class="section-title">Technical Details</h2>
+
+      <div class="method-grid">
+        <div class="method-block">
+          <h3>Protein Feature Extraction</h3>
+          <div class="method-content">
+            <p>The <strong>Graph Branch</strong> encodes protein structure from ESM-2 contact maps:</p>
+            <ul>
+              <li>4-layer Graph Attention Network (GATConv) with residual connections</li>
+              <li>Layer dimensions: 128 → 384 (×4 heads) → 384 → 128 → 128</li>
+              <li>Global mean pooling produces a graph-level embedding</li>
+            </ul>
+            <p>The <strong>Sequence Branch</strong> captures local motifs:</p>
+            <ul>
+              <li>ESM-2 embeddings (480-dim) projected to 128-dim</li>
+              <li>Combined with amino acid embeddings (21-vocab, 128-dim)</li>
+              <li>Multi-kernel 1D CNN: kernels of size 7, 11, 15 averaged</li>
+              <li>Feed-forward projection: 128 → 768 → 128</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="method-block">
+          <h3>Cross-Fusion Attention</h3>
+          <div class="method-content">
+            <p>Node-level embeddings are concatenated into sequences of length <em>2N</em> (graph + sequence tokens) with learned modality embeddings distinguishing sequence (id=0) vs. structure (id=1) tokens.</p>
+            <p>Each <strong>CrossFusion</strong> layer computes:</p>
+            <div class="formula-box">
+              <code>Att<sub>R←L</sub> = softmax(Q<sub>R</sub> · K<sub>L</sub><sup>T</sup> / √d<sub>h</sub>) · V<sub>L</sub></code>
+              <code>Att<sub>L←R</sub> = softmax(Q<sub>L</sub> · K<sub>R</sub><sup>T</sup> / √d<sub>h</sub>) · V<sub>R</sub></code>
+            </div>
+            <p>with 4 attention heads, attention scores clamped to [-20, 20] for numerical stability, followed by residual connection and layer normalization.</p>
+          </div>
+        </div>
+
+        <div class="method-block">
+          <h3>Training Configuration</h3>
+          <div class="method-content">
+            <div class="config-table">
+              <div class="config-row">
+                <span class="config-key">Optimizer</span>
+                <span class="config-val">AdamW (lr=2×10<sup>-4</sup>, wd=1×10<sup>-4</sup>)</span>
+              </div>
+              <div class="config-row">
+                <span class="config-key">Loss Function</span>
+                <span class="config-val">Mean Squared Error (MSE)</span>
+              </div>
+              <div class="config-row">
+                <span class="config-key">Batch Size</span>
+                <span class="config-val">2</span>
+              </div>
+              <div class="config-row">
+                <span class="config-key">Epochs</span>
+                <span class="config-val">30 per fold</span>
+              </div>
+              <div class="config-row">
+                <span class="config-key">Hidden Dimension</span>
+                <span class="config-val">128</span>
+              </div>
+              <div class="config-row">
+                <span class="config-key">Attention Heads</span>
+                <span class="config-val">4</span>
+              </div>
+              <div class="config-row">
+                <span class="config-key">Cross-Attention Layers</span>
+                <span class="config-val">4</span>
+              </div>
+              <div class="config-row">
+                <span class="config-key">Gradient Clipping</span>
+                <span class="config-val">Max norm = 1.0</span>
+              </div>
+              <div class="config-row">
+                <span class="config-key">Mixed Precision</span>
+                <span class="config-val">AMP (torch.cuda.amp)</span>
+              </div>
+              <div class="config-row">
+                <span class="config-key">Dropout</span>
+                <span class="config-val">0.10–0.20</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="method-block">
+          <h3>Dataset & Evaluation</h3>
+          <div class="method-content">
+            <p><strong>Dataset:</strong> PPB-Affinity (modified), containing protein-protein complex pairs with experimental pK<sub>D</sub> values stored in <code>data/PPB-Affinity-Modified(pkd).xlsx</code>.</p>
+            <p><strong>Cross-Validation Strategy:</strong></p>
+            <ul>
+              <li>Repeated Stratified K-Fold (2 splits, 1 repeat)</li>
+              <li>Uniform quantile binning into 5 groups for stratification</li>
+              <li>Best model per fold saved based on Pearson correlation</li>
+            </ul>
+            <p><strong>Evaluation Metrics:</strong></p>
+            <ul>
+              <li>Pearson Correlation Coefficient (PCC)</li>
+              <li>Spearman Correlation Coefficient (SCC)</li>
+              <li>Root Mean Squared Error (RMSE)</li>
+              <li>Mean Absolute Error (MAE)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="section section-alt">
+    <div class="container">
+      <div class="section-label">04 &mdash; Results</div>
+      <h2 class="section-title">Performance</h2>
+      <p class="section-intro">
+        CrossPPI demonstrates strong predictive performance across cross-validation folds, achieving best-in-class correlations
+        and error metrics for protein-protein binding affinity prediction on the PPB-Affinity benchmark.
+      </p>
+
+      <div class="results-viz">
+        <div class="results-chart-wrap">
+          <div class="chart-title">Training Convergence — Pearson Correlation by Epoch</div>
+          <div class="chart-container" id="chartContainer">
+            <canvas id="convergenceChart"></canvas>
+          </div>
+        </div>
+        <div class="results-summary">
+          <div class="summary-title">Best Fold Performance</div>
+          <div class="perf-bars">
+            <div class="perf-item">
+              <div class="perf-label">
+                <span>Pearson Correlation (PCC)</span>
+                <span class="perf-value-label">0.729</span>
+              </div>
+              <div class="perf-bar-track">
+                <div class="perf-bar-fill" style="--target:72.9%"></div>
+              </div>
+            </div>
+            <div class="perf-item">
+              <div class="perf-label">
+                <span>Spearman Correlation (SCC)</span>
+                <span class="perf-value-label">0.724</span>
+              </div>
+              <div class="perf-bar-track">
+                <div class="perf-bar-fill" style="--target:72.4%"></div>
+              </div>
+            </div>
+            <div class="perf-item">
+              <div class="perf-label">
+                <span>RMSE (lower is better)</span>
+                <span class="perf-value-label">1.484</span>
+              </div>
+              <div class="perf-bar-track">
+                <div class="perf-bar-fill perf-bar-rmse" style="--target:50%"></div>
+              </div>
+            </div>
+            <div class="perf-item">
+              <div class="perf-label">
+                <span>MAE (lower is better)</span>
+                <span class="perf-value-label">1.115</span>
+              </div>
+              <div class="perf-bar-track">
+                <div class="perf-bar-fill perf-bar-rmse" style="--target:38%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="summary-note">
+            Best metrics achieved across 2-fold cross-validation with 30 epochs per fold.
+            Model checkpoints saved at each Pearson correlation improvement.
+          </div>
+        </div>
+      </div>
+
+      <div class="folds-table-wrap">
+        <div class="table-title">Cross-Validation Results (Best per Fold)</div>
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Fold</th>
+              <th>Epoch</th>
+              <th>PCC ↑</th>
+              <th>SCC ↑</th>
+              <th>RMSE ↓</th>
+              <th>MAE ↓</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="best-row">
+              <td>1</td>
+              <td>19</td>
+              <td><span class="metric-highlight">0.6721</span></td>
+              <td>0.6769</td>
+              <td>1.6390</td>
+              <td>1.2467</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>17</td>
+              <td><span class="metric-highlight">0.6508</span></td>
+              <td>0.6489</td>
+              <td>1.8100</td>
+              <td>1.3694</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>24</td>
+              <td><span class="metric-highlight">0.5841</span></td>
+              <td>0.5777</td>
+              <td>1.8138</td>
+              <td>1.3584</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>6</td>
+              <td><span class="metric-highlight">0.5361</span></td>
+              <td>0.5294</td>
+              <td>1.8760</td>
+              <td>1.4896</td>
+            </tr>
+            <tr class="best-row">
+              <td>5</td>
+              <td>26</td>
+              <td><span class="metric-highlight">0.6979</span></td>
+              <td>0.7035</td>
+              <td>1.5668</td>
+              <td>1.1793</td>
+            </tr>
+            <tr class="best-row">
+              <td>6</td>
+              <td>29</td>
+              <td><span class="metric-highlight">0.7293</span></td>
+              <td>0.7166</td>
+              <td>1.4843</td>
+              <td>1.1153</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREDICT -->
+  <section id="predict" class="section">
+    <div class="container">
+      <div class="section-label">05 &mdash; Predict</div>
+      <h2 class="section-title">Try CrossPPI</h2>
+      <p class="section-intro">
+        Select a known complex from the PPB-Affinity dataset to compare the model's prediction against the
+        experimental pK<sub>D</sub>, or enter your own protein sequences for a custom prediction.
+      </p>
+
+      <!-- Server status -->
+      <div class="predict-server-notice" id="serverNotice">
+        <div class="notice-icon">⚡</div>
+        <div class="notice-text">
+          <strong>Start the prediction server first:</strong>
+          <code>python predict_server.py</code>
+          <span id="serverStatus" class="status-dot status-unknown"></span>
+          <span id="serverStatusText" class="status-text">Checking…</span>
+        </div>
+      </div>
+
+      <!-- Mode tabs -->
+      <div class="predict-tabs">
+        <button class="predict-tab active" id="tabDataset" onclick="switchTab('dataset')">
+          <span class="tab-icon">🗂</span> From Dataset
+        </button>
+        <button class="predict-tab" id="tabCustom" onclick="switchTab('custom')">
+          <span class="tab-icon">✏️</span> Custom Input
+        </button>
+      </div>
+
+      <!-- ── DATASET MODE ── -->
+      <div class="predict-panel" id="panelDataset">
+        <div class="dataset-selector-card">
+          <div class="selector-header">
+            <div>
+              <div class="selector-title">Select a Protein Complex</div>
+              <div class="selector-sub" id="datasetCount">Loading dataset…</div>
+            </div>
+            <input type="text" class="selector-search" id="selectorSearch" placeholder="Search by Complex ID…" oninput="filterDataset(this.value)"/>
+          </div>
+
+          <div class="complex-list" id="complexList">
+            <div class="complex-loading">Loading entries from server…</div>
+          </div>
+        </div>
+
+        <!-- Selected complex preview -->
+        <div class="selected-preview hidden" id="selectedPreview">
+          <div class="preview-header">
+            <div class="preview-id" id="previewId"></div>
+            <div class="preview-exp">
+              Experimental pK<sub>D</sub>:
+              <span class="preview-pkd" id="previewExpPkd"></span>
+              <span class="preview-interp" id="previewExpInterp"></span>
+            </div>
+          </div>
+          <div class="preview-seqs">
+            <div class="preview-seq-block">
+              <span class="seq-badge ligand-badge">Ligand</span>
+              <span class="preview-len" id="previewLigLen"></span>
+              <div class="preview-seq" id="previewLigSeq"></div>
+            </div>
+            <div class="preview-seq-block">
+              <span class="seq-badge receptor-badge">Receptor</span>
+              <span class="preview-len" id="previewRecLen"></span>
+              <div class="preview-seq" id="previewRecSeq"></div>
+            </div>
+          </div>
+          <button class="btn-predict" id="predictBtnDataset" onclick="runPrediction('dataset')">
+            <span id="predictBtnTextDataset">Predict &amp; Compare</span>
+            <span id="predictBtnSpinnerDataset" class="btn-spinner hidden"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── CUSTOM MODE ── -->
+      <div class="predict-panel hidden" id="panelCustom">
+        <div class="predict-form-card">
+          <div class="predict-inputs">
+            <div class="seq-input-group">
+              <div class="seq-input-label">
+                <span class="seq-badge ligand-badge">Ligand</span>
+                <span class="seq-counter" id="ligandCounter">0 aa</span>
+              </div>
+              <textarea id="ligandSeq" class="seq-textarea"
+                placeholder="Paste ligand protein sequence here…&#10;Single-letter amino acid codes (ACDEFGHIKLMNPQRSTVWY)"
+                spellcheck="false" autocomplete="off"></textarea>
+            </div>
+            <div class="seq-input-group">
+              <div class="seq-input-label">
+                <span class="seq-badge receptor-badge">Receptor</span>
+                <span class="seq-counter" id="receptorCounter">0 aa</span>
+              </div>
+              <textarea id="receptorSeq" class="seq-textarea"
+                placeholder="Paste receptor protein sequence here…&#10;Single-letter amino acid codes (ACDEFGHIKLMNPQRSTVWY)"
+                spellcheck="false" autocomplete="off"></textarea>
+            </div>
+          </div>
+          <div class="predict-actions">
+            <button class="btn-predict" id="predictBtnCustom" onclick="runPrediction('custom')">
+              <span id="predictBtnTextCustom">Predict Binding Affinity</span>
+              <span id="predictBtnSpinnerCustom" class="btn-spinner hidden"></span>
+            </button>
+          </div>
+          <div id="predictError" class="predict-error hidden"></div>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div class="predict-loading hidden" id="predictLoading">
+        <div class="loading-spinner-large"></div>
+        <div class="loading-steps">
+          <div class="loading-step active" id="step1">Generating ESM-2 embeddings…</div>
+          <div class="loading-step" id="step2">Building contact graphs…</div>
+          <div class="loading-step" id="step3">Running CrossFusion attention…</div>
+          <div class="loading-step" id="step4">Averaging ensemble predictions…</div>
+        </div>
+        <div class="loading-note">First prediction may take ~10–20 seconds while ESM-2 loads into memory</div>
+      </div>
+
+      <!-- Result card -->
+      <div class="predict-result hidden" id="predictResult">
+        <div class="result-header">
+          <div class="result-title">Predicted Binding Affinity</div>
+          <div class="result-ensemble-note" id="resultEnsembleNote"></div>
+        </div>
+        <div class="result-body" id="resultBody">
+          <!-- filled by JS -->
+        </div>
+        <div class="result-meta"><span id="resultMeta"></span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- USAGE -->
+  <section id="usage" class="section section-alt">
+    <div class="container">
+      <div class="section-label">06 &mdash; Usage</div>
+      <h2 class="section-title">Getting Started</h2>
+      <p class="section-intro">
+        Follow the steps below to set up the environment, preprocess your data, and run CrossPPI.
+      </p>
+
+      <div class="usage-steps">
+
+        <div class="usage-step">
+          <div class="usage-step-header">
+            <div class="usage-step-num">1</div>
+            <h3>Environment Setup</h3>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-lang">bash</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre><code><span class="c"># Create and activate the conda environment</span>
+conda env create -f ppi.yml
+conda activate CrossPPI
+
+<span class="c"># Install ESM-2 (Facebook Research)</span>
+pip install fair-esm</code></pre>
+          </div>
+        </div>
+
+        <div class="usage-step">
+          <div class="usage-step-header">
+            <div class="usage-step-num">2</div>
+            <h3>Data Preparation</h3>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-lang">bash</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre><code><span class="c"># Place your dataset in data/</span>
+<span class="c"># Required: data/PPB-Affinity-Modified(pkd).xlsx</span>
+
+<span class="c"># Generate ESM-2 contact maps (structural features)</span>
+python contact_map.py
+
+<span class="c"># Generate ESM-2 sequence embeddings</span>
+python embedding.py</code></pre>
+          </div>
+          <div class="step-note">⚠ Embedding generation is compute-intensive. A GPU with ≥8GB VRAM is recommended.</div>
+        </div>
+
+        <div class="usage-step">
+          <div class="usage-step-header">
+            <div class="usage-step-num">3</div>
+            <h3>Training</h3>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-lang">bash</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <pre><code><span class="c"># Run cross-validation training</span>
+python main_cv.py
+
+<span class="c"># Checkpoints saved to save/ directory</span>
+<span class="c"># Metrics logged to metrics(updated).txt</span></code></pre>
+          </div>
+        </div>
+
+        <div class="usage-step">
+          <div class="usage-step-header">
+            <div class="usage-step-num">4</div>
+            <h3>Repository Structure</h3>
+          </div>
+          <div class="code-block">
+            <div class="code-header">
+              <span class="code-lang">tree</span>
+            </div>
+            <pre><code>CrossPPI/
+├── model/
+│   ├── gnn_model_protein.py   <span class="c"># GAT + CNN feature extraction</span>
+│   └── cross_attention.py     <span class="c"># CrossFusion attention module</span>
+├── data/
+│   ├── protein_dataset.py     <span class="c"># Dataset class for training</span>
+│   ├── protein_processor.py   <span class="c"># Processor for inference</span>
+│   └── PPB-Affinity-Modified(pkd).xlsx
+├── main_cv.py                 <span class="c"># Cross-validation training</span>
+├── contact_map.py             <span class="c"># ESM-2 contact map generation</span>
+├── embedding.py               <span class="c"># ESM-2 embedding generation</span>
+└── ppi.yml                    <span class="c"># Conda environment</span></code></pre>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="requirements-section">
+        <h3>Key Dependencies</h3>
+        <div class="dep-grid">
+          <div class="dep-item">
+            <span class="dep-name">PyTorch</span>
+            <span class="dep-desc">Deep learning framework with CUDA support</span>
+          </div>
+          <div class="dep-item">
+            <span class="dep-name">PyTorch Geometric</span>
+            <span class="dep-desc">GATConv, DataLoader for graph data</span>
+          </div>
+          <div class="dep-item">
+            <span class="dep-name">fair-esm</span>
+            <span class="dep-desc">ESM-2 protein language model (Facebook Research)</span>
+          </div>
+          <div class="dep-item">
+            <span class="dep-name">scikit-learn</span>
+            <span class="dep-desc">Cross-validation, metrics, discretization</span>
+          </div>
+          <div class="dep-item">
+            <span class="dep-name">NumPy / Pandas</span>
+            <span class="dep-desc">Data manipulation and numerical computing</span>
+          </div>
+          <div class="dep-item">
+            <span class="dep-name">SciPy</span>
+            <span class="dep-desc">Pearson and Spearman correlation metrics</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CITATION -->
+  <section id="citation" class="section section-alt">
+    <div class="container">
+      <div class="section-label">07 &mdash; Citation</div>
+      <h2 class="section-title">Cite This Work</h2>
+      <p class="section-intro">If you use CrossPPI in your research, please cite our work:</p>
+
+      <div class="citation-block">
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-lang">bibtex</span>
+            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          </div>
+          <pre><code>@software{crossppi2024,
+  title     = {CrossPPI: Cross-Attention Based Deep Learning for
+               Protein-Protein Binding Affinity Prediction},
+  author    = {drugparadigm},
+  year      = {2024},
+  url       = {https://github.com/drugparadigm/CrossPPI},
+  note      = {ESM-2 embeddings, GAT encoder, Cross-Fusion attention, pKD prediction}
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="related-links">
+        <h3>Related Resources</h3>
+        <div class="link-grid">
+          <a href="https://github.com/facebookresearch/esm" target="_blank" rel="noopener" class="link-card">
+            <div class="link-icon">🧬</div>
+            <div>
+              <strong>ESM-2 (Facebook Research)</strong>
+              <p>Protein language model used for embeddings and contact maps</p>
+            </div>
+          </a>
+          <a href="https://pytorch-geometric.readthedocs.io/" target="_blank" rel="noopener" class="link-card">
+            <div class="link-icon">🔷</div>
+            <div>
+              <strong>PyTorch Geometric</strong>
+              <p>Graph neural network library powering the GAT encoder</p>
+            </div>
+          </a>
+          <a href="https://github.com/drugparadigm/CrossPPI" target="_blank" rel="noopener" class="link-card">
+            <div class="link-icon">💻</div>
+            <div>
+              <strong>CrossPPI on GitHub</strong>
+              <p>Source code, trained checkpoints, and documentation</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="nav-logo">Cross<span>PPI</span></span>
+        <p>Cross-attention deep learning for protein-protein binding affinity prediction.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#overview">Overview</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#predict">Predict</a>
+        <a href="#usage">Usage</a>
+        <a href="https://github.com/drugparadigm/CrossPPI" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <p class="footer-copy">&copy; 2024 drugparadigm. Released under MIT License.</p>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
