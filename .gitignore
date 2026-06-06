@@ -1,0 +1,4 @@
+data/contact_maps_ligands/*
+data/contact_maps_proteins/*
+data/embeddings_ligands/*
+data/embeddings_proteins/*
