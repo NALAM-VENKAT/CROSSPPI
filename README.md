@@ -1,3 +1,25 @@
+# CrossPPI (modified)
+
+> **Attribution.** This repository is a modified version of the open-source
+> [CrossPPI](https://github.com/drugparadigm/CrossPPI) model by the original authors
+> (drugparadigm). The architecture and most of the code come from their work.
+> The changes below were made for study and experimentation, not as a new method.
+
+## Changes in this version
+
+- Smaller ESM-2 backbone: per-residue embeddings are 480-dimensional (was 1280).
+- Graph encoder: ReLU replaced by GELU, a 4th GAT layer added with residual connections, wider hidden size (384) and conv channels (128).
+- Cross-attention block: GELU activation, wider feed-forward layer, clamped attention scores.
+- Training: AdamW, learning rate 2e-4, mixed-precision (AMP), batch size 2, 30 epochs, 2-fold cross-validation.
+- Website demo: GitHub link updated.
+
+## Results of this version
+
+Held-out fold 2, epoch 29 (see `metrics(updated).txt`): Pearson 0.73, Spearman 0.72, RMSE 1.48, MAE 1.12.
+These are from a short 30-epoch, 2-fold run and have not been compared against the original model on identical settings.
+
+---
+
 # CrossPPI
 
 CrossPPI — a cross-attention based deep learning method for protein-protein binding affinity (pKD) prediction.
