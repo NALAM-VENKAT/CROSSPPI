@@ -1,0 +1,13 @@
+# Minimal pip alternative to the conda file (ppi.yml). Versions match what the tests run against.
+# Install PyTorch first for your platform, e.g. CPU only:
+#   pip install torch==2.7.0 --index-url https://download.pytorch.org/whl/cpu
+torch==2.7.0
+torch-geometric==2.6.1
+fair-esm==2.0.0
+numpy<2.3
+pandas
+openpyxl
+scipy
+scikit-learn
+flask
+flask-cors

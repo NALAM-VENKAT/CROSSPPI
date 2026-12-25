@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="CrossPPI: protein-protein binding affinity prediction">
+<rect width="1280" height="360" rx="24" fill="#0b1b3a"/>
+<g stroke="#15294f" stroke-width="1"><path d="M0 90H1280M0 180H1280M0 270H1280M160 0V360M320 0V360M480 0V360M640 0V360M800 0V360M960 0V360M1120 0V360"/></g>
+<!-- ligand graph -->
+<g stroke="#2dd4bf" stroke-width="2.5" opacity=".9"><path d="M850 120L905 95L960 140L915 190L860 175ZM905 95L915 190M850 120L960 140"/></g>
+<g fill="#2dd4bf"><circle cx="850" cy="120" r="9"/><circle cx="905" cy="95" r="9"/><circle cx="960" cy="140" r="9"/><circle cx="915" cy="190" r="9"/><circle cx="860" cy="175" r="9"/></g>
+<!-- receptor graph -->
+<g stroke="#60a5fa" stroke-width="2.5" opacity=".9"><path d="M1010 215L1065 190L1130 225L1100 280L1035 275ZM1065 190L1100 280M1010 215L1130 225"/></g>
+<g fill="#60a5fa"><circle cx="1010" cy="215" r="9"/><circle cx="1065" cy="190" r="9"/><circle cx="1130" cy="225" r="9"/><circle cx="1100" cy="280" r="9"/><circle cx="1035" cy="275" r="9"/></g>
+<!-- cross attention links -->
+<g stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="5 5" opacity=".8"><path d="M960 140L1065 190M915 190L1010 215M915 190L1100 280M905 95L1065 190"/></g>
+<g font-family="Segoe UI,Inter,Arial,sans-serif">
+<text x="80" y="112" fill="#fbbf24" font-size="20" letter-spacing="6">BINDING AFFINITY PREDICTION</text>
+<text x="76" y="196" fill="#f8fafc" font-size="88" font-weight="700">Cross<tspan fill="#60a5fa">PPI</tspan></text>
+<text x="80" y="244" fill="#cbd5e1" font-size="27">Cross-attention over sequence and contact-graph features</text>
+<text x="80" y="288" fill="#94a3b8" font-size="19">ESM-2  ·  Graph attention  ·  Cross-fusion  ·  pKD regression  ·  Modified study copy</text>
+</g>
+</svg>

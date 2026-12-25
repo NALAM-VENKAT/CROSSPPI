@@ -63,7 +63,15 @@ def log_failed_sequence(complex_id, sequence_length, error, log_file="failed_seq
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         f.write(f"[{timestamp}] Complex ID: {complex_id}, Length: {sequence_length}, Error: {str(error)}\n")
 
-def process_dataframe(df, sequence_col="sequence", id_col="complex_id", max_length=400):
+CHAINS = {
+    # --chain value: (spreadsheet column, output folder read by data/protein_dataset.py)
+    "ligands": ("Ligand Chains", "data/embeddings_ligands"),
+    "receptor": ("Receptor Chains", "data/embeddings_receptor"),
+}
+
+
+def process_dataframe(df, sequence_col="sequence", id_col="complex_id", max_length=400,
+                      output_dir="data/embeddings_ligands"):
     """Iterate through DataFrame and generate embeddings for each sequence, displaying rows left."""
     total_rows = len(df)
     for index, row in df.iterrows():
@@ -86,7 +94,7 @@ def process_dataframe(df, sequence_col="sequence", id_col="complex_id", max_leng
                 if embeddings.shape[0] != len(sequence[:max_length]):
                     print(f"Embedding mismatch for {complex_id}")
                     continue
-                save_embeddings(embeddings, complex_id)
+                save_embeddings(embeddings, complex_id, output_dir)
             else:
                 print(f"Failed to process {complex_id}: Sequence too long or memory error")
                 log_failed_sequence(complex_id, seq_length, "Sequence too long or memory error")
@@ -96,6 +104,13 @@ def process_dataframe(df, sequence_col="sequence", id_col="complex_id", max_leng
 
 # Example usage
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Generate ESM-2 per-residue embeddings for the PPB-Affinity dataset.")
+    parser.add_argument("--chain", choices=["ligands", "receptor", "both"], default="both",
+                        help="which chains to process (default: both, as training needs both)")
+    args = parser.parse_args()
+
     # Load DataFrame from Excel file
     excel_file = "data/PPB-Affinity-Modified(pkd).xlsx"  # Excel file path
     try:
@@ -108,9 +123,14 @@ if __name__ == "__main__":
         exit(1)
     
     # Verify required columns
-    if "Complex ID" not in df.columns or "Ligand Chains" not in df.columns:
-        print("Error: Excel file must contain 'Complex ID' and 'Ligand Chains' columns.")
+    missing = [c for c in ("Complex ID", "Ligand Chains", "Receptor Chains") if c not in df.columns]
+    if missing:
+        print(f"Error: Excel file must contain columns: {missing}")
         exit(1)
-    
-    # Process the DataFrame
-    process_dataframe(df, sequence_col="Ligand Chains", id_col="Complex ID", max_length=400)
+
+    # Process the DataFrame, once per requested chain
+    chains = list(CHAINS) if args.chain == "both" else [args.chain]
+    for chain in chains:
+        column, output_dir = CHAINS[chain]
+        print(f"Generating {chain} embeddings into {output_dir}")
+        process_dataframe(df, sequence_col=column, id_col="Complex ID", max_length=400, output_dir=output_dir)

@@ -84,8 +84,15 @@ def save_contact_map(contact_map, complex_id, output_dir="data/contact_maps_rece
         print(f"Error saving contact map for Complex ID {complex_id}: {e}")
         raise
 
+CHAINS = {
+    # --chain value: (spreadsheet column, output folder read by data/protein_dataset.py)
+    "ligands": ("Ligand Chains", "data/contact_maps_ligands"),
+    "receptor": ("Receptor Chains", "data/contact_maps_receptor"),
+}
+
+
 def process_dataframe(df, sequence_col="Ligand Chains", id_col="Complex ID", threshold=0.4
-                      , max_length=400):
+                      , max_length=400, output_dir="data/contact_maps_receptor"):
     """Iterate through DataFrame and generate contact maps for each sequence, displaying rows left."""
     total_rows = len(df)
     skipped_entries = []
@@ -106,7 +113,7 @@ def process_dataframe(df, sequence_col="Ligand Chains", id_col="Complex ID", thr
         # Generate and save contact map
         try:
             contact_map = generate_contact_map(sequence, complex_id, threshold, max_length)
-            save_contact_map(contact_map, complex_id)
+            save_contact_map(contact_map, complex_id, output_dir)
         except Exception as e:
             logger.warning(f"Skipping Complex ID {complex_id} due to error: {e}")
             skipped_entries.append(complex_id)
@@ -119,6 +126,13 @@ def process_dataframe(df, sequence_col="Ligand Chains", id_col="Complex ID", thr
 
 # Example usage
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Generate ESM-2 contact maps for the PPB-Affinity dataset.")
+    parser.add_argument("--chain", choices=["ligands", "receptor", "both"], default="both",
+                        help="which chains to process (default: both, as training needs both)")
+    args = parser.parse_args()
+
     # Load DataFrame from Excel file
     excel_file = "data/PPB-Affinity-Modified(pkd).xlsx"  # Match path from Protein_dataset
     try:
@@ -131,10 +145,15 @@ if __name__ == "__main__":
         exit(1)
 
     # Verify required columns
-    required_columns = ["Complex ID", "Receptor Chains"]
+    required_columns = ["Complex ID", "Ligand Chains", "Receptor Chains"]
     if not all(col in df.columns for col in required_columns):
         logger.error(f"Excel file must contain columns: {required_columns}")
         exit(1)
 
-    # Process the DataFrame
-    process_dataframe(df, sequence_col="Receptor Chains", id_col="Complex ID", threshold=0.4, max_length=400)
+    # Process the DataFrame, once per requested chain
+    chains = list(CHAINS) if args.chain == "both" else [args.chain]
+    for chain in chains:
+        column, output_dir = CHAINS[chain]
+        logger.info(f"Generating {chain} contact maps into {output_dir}")
+        process_dataframe(df, sequence_col=column, id_col="Complex ID", threshold=0.4,
+                          max_length=400, output_dir=output_dir)

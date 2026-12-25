@@ -53,7 +53,7 @@
         </div>
         <div class="metric-divider"></div>
         <div class="metric-card">
-          <span class="metric-value">0.724</span>
+          <span class="metric-value">0.717</span>
           <span class="metric-label">Spearman Correlation</span>
         </div>
         <div class="metric-divider"></div>
@@ -86,7 +86,7 @@
       <p class="section-intro">
         CrossPPI addresses the challenge of predicting the binding affinity between protein pairs — a critical task in drug discovery,
         therapeutic design, and understanding biological interactions. By integrating sequence-level and structure-level protein representations
-        through a novel cross-fusion attention mechanism, CrossPPI achieves state-of-the-art prediction of the dissociation constant pK<sub>D</sub>.
+        through a cross-fusion attention mechanism, CrossPPI predicts the dissociation constant pK<sub>D</sub>. This repository is a modified study copy of the original CrossPPI model.
       </p>
 
       <div class="features-grid">
@@ -108,7 +108,7 @@
         <div class="feature-card">
           <div class="feature-icon icon-cv">CV</div>
           <h3>Stratified Cross-Validation</h3>
-          <p>Trained and evaluated with repeated stratified k-fold cross-validation using uniform quantile binning for robust, unbiased performance estimation across diverse protein pairs.</p>
+          <p>Trained and evaluated with repeated stratified k-fold cross-validation using uniform quantile binning to keep the affinity range comparable across folds. Rows are split individually, so close relatives of a test complex can sit in the training fold.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon icon-cnn">CNN</div>
@@ -153,7 +153,7 @@
           <div class="step-number">2.2</div>
           <div class="step-content">
             <h3>Dual Feature Extraction</h3>
-            <p>Two parallel, weight-sharing <code>Protein_feature_extraction</code> modules independently process the ligand and receptor. Each module outputs sequence features (via 1D CNN on combined ESM-2 + amino acid embeddings) and structural features (via 4-layer GAT on contact graphs).</p>
+            <p>Two parallel <code>Protein_feature_extraction</code> modules (separate weights) independently process the ligand and receptor. Each module outputs sequence features (via 1D CNN on combined ESM-2 + amino acid embeddings) and structural features (via 4-layer GAT on contact graphs).</p>
           </div>
         </div>
         <div class="pipeline-connector"></div>
@@ -292,8 +292,9 @@
       <div class="section-label">04 &mdash; Results</div>
       <h2 class="section-title">Performance</h2>
       <p class="section-intro">
-        CrossPPI demonstrates strong predictive performance across cross-validation folds, achieving best-in-class correlations
-        and error metrics for protein-protein binding affinity prediction on the PPB-Affinity benchmark.
+        Results of this modified version from a short 2-fold run on the PPB-Affinity spreadsheet. The best epoch is chosen on the
+        held-out fold itself, and many held-out complexes have close relatives in the training fold, so treat these numbers as
+        optimistic. They have not been compared with the original model on identical settings.
       </p>
 
       <div class="results-viz">
@@ -318,10 +319,10 @@
             <div class="perf-item">
               <div class="perf-label">
                 <span>Spearman Correlation (SCC)</span>
-                <span class="perf-value-label">0.724</span>
+                <span class="perf-value-label">0.717</span>
               </div>
               <div class="perf-bar-track">
-                <div class="perf-bar-fill" style="--target:72.4%"></div>
+                <div class="perf-bar-fill" style="--target:71.7%"></div>
               </div>
             </div>
             <div class="perf-item">
@@ -344,14 +345,14 @@
             </div>
           </div>
           <div class="summary-note">
-            Best metrics achieved across 2-fold cross-validation with 30 epochs per fold.
-            Model checkpoints saved at each Pearson correlation improvement.
+            Fold 2, epoch 29, of a 2-fold run with 30 epochs per fold.
+            A checkpoint is saved whenever the held-out Pearson correlation improves.
           </div>
         </div>
       </div>
 
       <div class="folds-table-wrap">
-        <div class="table-title">Cross-Validation Results (Best per Fold)</div>
+        <div class="table-title">Cross-Validation Results (best epoch per fold, from metrics(updated).txt)</div>
         <table class="results-table">
           <thead>
             <tr>
@@ -364,40 +365,8 @@
             </tr>
           </thead>
           <tbody>
-            <tr class="best-row">
+            <tr>
               <td>1</td>
-              <td>19</td>
-              <td><span class="metric-highlight">0.6721</span></td>
-              <td>0.6769</td>
-              <td>1.6390</td>
-              <td>1.2467</td>
-            </tr>
-            <tr>
-              <td>2</td>
-              <td>17</td>
-              <td><span class="metric-highlight">0.6508</span></td>
-              <td>0.6489</td>
-              <td>1.8100</td>
-              <td>1.3694</td>
-            </tr>
-            <tr>
-              <td>3</td>
-              <td>24</td>
-              <td><span class="metric-highlight">0.5841</span></td>
-              <td>0.5777</td>
-              <td>1.8138</td>
-              <td>1.3584</td>
-            </tr>
-            <tr>
-              <td>4</td>
-              <td>6</td>
-              <td><span class="metric-highlight">0.5361</span></td>
-              <td>0.5294</td>
-              <td>1.8760</td>
-              <td>1.4896</td>
-            </tr>
-            <tr class="best-row">
-              <td>5</td>
               <td>26</td>
               <td><span class="metric-highlight">0.6979</span></td>
               <td>0.7035</td>
@@ -405,7 +374,7 @@
               <td>1.1793</td>
             </tr>
             <tr class="best-row">
-              <td>6</td>
+              <td>2</td>
               <td>29</td>
               <td><span class="metric-highlight">0.7293</span></td>
               <td>0.7166</td>
@@ -755,6 +724,7 @@ python main_cv.py
     </div>
   </footer>
 
+  <script src="metrics-data.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

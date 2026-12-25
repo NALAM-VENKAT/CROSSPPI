@@ -1,4 +1,4 @@
-name: /home/deeprsma/.conda/envs/ppi
+name: CrossPPI
 channels:
   - defaults
   - https://repo.anaconda.com/pkgs/main
@@ -125,4 +125,3 @@ dependencies:
       - wcwidth==0.2.13
       - yarl==1.20.0
       - zstd==1.5.7.0
-prefix: /home/deeprsma/.conda/envs/ppi

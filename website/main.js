@@ -76,62 +76,42 @@ function loadChartScript() {
   });
 }
 
-// Representative data parsed from the cross-validation metrics
-// Fold 5 (best fold) — epoch vs PCC across training
-const epochsF5    = [0,1,3,10,12,13,14,15,16,20,21,22,23,24,26];
-const pccF5       = [0.153,0.264,0.405,0.549,0.624,0.653,0.660,0.672,0.679,0.697,0.704,0.699,0.706,0.724,0.729];
-const pccValF5    = [0.168,0.269,0.400,0.555,0.632,0.644,0.675,0.679,0.712,0.700,0.704,0.703,0.707,0.724,0.717];
-
-const epochsF1    = [0,1,2,4,5,6,7,9,10,12,13,14,15,17,19];
-const pccF1       = [0.193,0.465,0.510,0.515,0.540,0.559,0.581,0.593,0.597,0.602,0.622,0.630,0.654,0.663,0.672];
+// Data comes from metrics-data.js, which scripts/make_figures.py generates from metrics(updated).txt.
+// Only epochs where the held-out Pearson improved are logged, so each line is "best so far".
+const METRICS = window.CROSSPPI_METRICS;
+const FOLD_STYLES = {
+  1: { borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.06)', borderDash: [5, 3] },
+  2: { borderColor: '#1d4ed8', backgroundColor: 'rgba(29,78,216,0.07)' }
+};
 
 loadChartScript().then(() => {
   const ctx = document.getElementById('convergenceChart');
-  if (!ctx) return;
+  if (!ctx || !METRICS) return;
+
+  const datasets = Object.entries(METRICS.folds).map(([fold, rows]) => ({
+    label: `Fold ${fold} PCC`,
+    data: rows.map(r => ({ x: r[0], y: r[1] })),
+    ...FOLD_STYLES[fold],
+    borderWidth: 2,
+    pointRadius: 3,
+    stepped: 'after',
+    fill: false
+  }));
 
   new Chart(ctx, {
     type: 'line',
-    data: {
-      labels: [0,1,2,4,5,6,7,9,10,12,13,14,15,17,19,20,21,22,23,24,26],
-      datasets: [
-        {
-          label: 'Fold 6 PCC',
-          data: [0.153,0.264,null,0.405,null,null,null,null,0.549,0.624,0.653,0.660,0.672,0.679,0.697,0.704,0.706,0.710,0.713,0.724,0.729],
-          borderColor: '#1d4ed8',
-          backgroundColor: 'rgba(29,78,216,0.07)',
-          borderWidth: 2,
-          pointRadius: 3,
-          tension: 0.35,
-          fill: true
-        },
-        {
-          label: 'Fold 1 PCC',
-          data: [0.193,0.465,0.510,0.515,0.540,0.559,0.581,0.593,0.597,0.602,0.622,0.630,0.654,0.663,0.672,null,null,null,null,null,null],
-          borderColor: '#0d9488',
-          backgroundColor: 'rgba(13,148,136,0.06)',
-          borderWidth: 2,
-          pointRadius: 3,
-          tension: 0.35,
-          fill: true,
-          borderDash: [5, 3]
-        }
-      ]
-    },
+    data: { datasets },
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      parsing: false,
       plugins: {
         legend: {
           position: 'top',
-          labels: {
-            font: { family: 'Inter', size: 12 },
-            color: '#6b7280',
-            boxWidth: 20,
-            padding: 16
-          }
+          labels: { font: { family: 'Inter', size: 12 }, color: '#6b7280', boxWidth: 20, padding: 16 }
         },
         tooltip: {
-          mode: 'index',
+          mode: 'nearest',
           intersect: false,
           backgroundColor: '#fff',
           titleColor: '#111827',
@@ -142,29 +122,23 @@ loadChartScript().then(() => {
           bodyFont: { family: 'JetBrains Mono', size: 12 },
           padding: 12,
           callbacks: {
-            label: ctx => `${ctx.dataset.label}: ${ctx.raw !== null ? ctx.raw.toFixed(4) : 'N/A'}`
+            title: items => `Epoch ${items[0].raw.x}`,
+            label: item => `${item.dataset.label}: ${item.raw.y.toFixed(4)}`
           }
         }
       },
       scales: {
         x: {
-          title: {
-            display: true,
-            text: 'Epoch',
-            font: { family: 'Inter', size: 12 },
-            color: '#9ca3af'
-          },
-          ticks: { color: '#9ca3af', font: { family: 'Inter', size: 11 } },
+          type: 'linear',
+          min: 0,
+          max: 29,
+          title: { display: true, text: 'Epoch', font: { family: 'Inter', size: 12 }, color: '#9ca3af' },
+          ticks: { color: '#9ca3af', font: { family: 'Inter', size: 11 }, stepSize: 5 },
           grid: { color: 'rgba(0,0,0,0.05)' }
         },
         y: {
-          title: {
-            display: true,
-            text: 'Pearson Correlation',
-            font: { family: 'Inter', size: 12 },
-            color: '#9ca3af'
-          },
-          min: 0.1,
+          title: { display: true, text: 'Pearson Correlation (held-out fold)', font: { family: 'Inter', size: 12 }, color: '#9ca3af' },
+          min: -0.2,
           max: 0.8,
           ticks: { color: '#9ca3af', font: { family: 'Inter', size: 11 } },
           grid: { color: 'rgba(0,0,0,0.05)' }
